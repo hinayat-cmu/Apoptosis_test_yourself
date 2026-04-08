@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Apoptosis Self-Test</title>
+  <style>
+    :root{
+      --bg:#f7f7f8;
+      --card:#ffffff;
+      --text:#1f2937;
+      --muted:#6b7280;
+      --line:#d1d5db;
+      --accent:#2563eb;
+      --accent-dark:#1d4ed8;
+      --secondary:#4b5563;
+      --secondary-dark:#374151;
+      --ok:#166534;
+      --okbg:#dcfce7;
+      --bad:#991b1b;
+      --badbg:#fee2e2;
+      --clue:#92400e;
+      --cluebg:#fef3c7;
+      --answer:#1e3a8a;
+      --answerbg:#dbeafe;
+    }
+
+    * { box-sizing: border-box; }
+
+    body{
+      margin:0;
+      font-family: Arial, Helvetica, sans-serif;
+      background:var(--bg);
+      color:var(--text);
+      line-height:1.5;
+      padding:32px 18px 60px;
+    }
+
+    .container{
+      max-width:1100px;
+      margin:0 auto;
+    }
+
+    h1{
+      margin:0 0 8px;
+      font-size:2rem;
+    }
+
+    .lead{
+      color:var(--muted);
+      margin-bottom:24px;
+      font-size:1rem;
+    }
+
+    .toolbar{
+      display:flex;
+      gap:12px;
+      flex-wrap:wrap;
+      align-items:center;
+      margin:0 0 24px;
+    }
+
+    .scorebox{
+      background:var(--card);
+      border:1px solid var(--line);
+      border-radius:12px;
+      padding:10px 14px;
+      font-weight:bold;
+    }
+
+    button{
+      background:var(--accent);
+      color:white;
+      border:none;
+      border-radius:10px;
+      padding:10px 14px;
+      font-size:0.98rem;
+      cursor:pointer;
+      transition:background 0.15s ease;
+    }
+
+    button:hover{
+      background:var(--accent-dark);
+    }
+
+    button.secondary{
+      background:var(--secondary);
+    }
+
+    button.secondary:hover{
+      background:var(--secondary-dark);
+    }
+
+    .section{
+      background:var(--card);
+      border:1px solid var(--line);
+      border-radius:16px;
+      padding:22px;
+      margin-bottom:22px;
+      box-shadow:0 2px 8px rgba(0,0,0,0.04);
+    }
+
+    .section h2{
+      margin-top:0;
+      margin-bottom:8px;
+      font-size:1.35rem;
+    }
+
+    .prompt{
+      margin:8px 0 16px;
+      font-size:1.02rem;
+    }
+
+    .topic-tag{
+      display:inline-block;
+      margin-bottom:8px;
+      padding:5px 10px;
+      border-radius:999px;
+      background:#eef2ff;
+      color:#3730a3;
+      font-size:0.82rem;
+      font-weight:bold;
+    }
+
+    table.quiz-table{
+      width:100%;
+      border-collapse:collapse;
+      margin-top:12px;
+    }
+
+    .quiz-table th,
+    .quiz-table td{
+      border:1px solid #111827;
+      padding:14px 12px;
+      vertical-align:top;
+    }
+
+    .quiz-table th{
+      background:#f3f4f6;
+      font-size:1rem;
+      text-align:left;
+    }
+
+    select{
+      width:100%;
+      max-width:380px;
+      padding:10px;
+      border-radius:8px;
+      border:1px solid var(--line);
+      font-size:1rem;
+      background:#fff;
+    }
+
+    .option-list{
+      display:grid;
+      gap:12px;
+      margin:12px 0 16px;
+    }
+
+    .option{
+      border:1px solid var(--line);
+      border-radius:12px;
+      padding:14px;
+      background:#fafafa;
+    }
+
+    .option input{
+      margin-right:8px;
+    }
+
+    .statement{
+      margin:12px 0;
+      font-size:1rem;
+    }
+
+    .inline-answer{
+      display:inline-block;
+      min-width:220px;
+      margin:0 6px;
+      vertical-align:middle;
+    }
+
+    .check-row{
+      margin:10px 0;
+      padding:12px;
+      border:1px solid var(--line);
+      border-radius:10px;
+      background:#fafafa;
+    }
+
+    .feedback{
+      display:none;
+      margin-top:14px;
+      border-radius:12px;
+      padding:12px 14px;
+      font-size:0.98rem;
+    }
+
+    .feedback.ok{
+      display:block;
+      background:var(--okbg);
+      color:var(--ok);
+      border:1px solid #86efac;
+    }
+
+    .feedback.bad{
+      display:block;
+      background:var(--badbg);
+      color:var(--bad);
+      border:1px solid #fca5a5;
+    }
+
+    .question-controls{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-top:14px;
+    }
+
+    .clue-box{
+      display:none;
+      margin-top:12px;
+      background:var(--cluebg);
+      border:1px solid #facc15;
+      color:var(--clue);
+      border-radius:12px;
+      padding:12px 14px;
+    }
+
+    .answer-box{
+      display:none;
+      margin-top:12px;
+      background:var(--answerbg);
+      border:1px solid #7dd3fc;
+      color:var(--answer);
+      border-radius:12px;
+      padding:12px 14px;
+    }
+
+    .answer-box ul{
+      margin:8px 0 0 20px;
+    }
+
+    @media (max-width: 700px){
+      .quiz-table th, .quiz-table td{
+        font-size:0.95rem;
+      }
+      h1{
+        font-size:1.6rem;
+      }
+      select{
+        max-width:100%;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <h1>Apoptosis Self-Test</h1>
+  <div class="lead">
+    Interactive practice on apoptosis, necrosis, intrinsic signaling, extrinsic signaling, caspases, and pathway regulation.
+  </div>
+
+  <div class="toolbar">
+    <div class="scorebox">Score: <span id="score">0</span> / <span id="total">0</span></div>
+    <button onclick="gradeAll()">Grade All</button>
+    <button class="secondary" onclick="resetQuiz()">Reset</button>
+  </div>
+
+  <!-- 1 -->
+  <div class="section" data-points="1">
+    <div class="topic-tag">Basics</div>
+    <h2>Definition</h2>
+    <div class="prompt">Which statement best describes apoptosis?</div>
+
+    <div class="option-list" data-type="single" data-answer="a">
+      <label class="option"><input type="radio" name="q1" value="a"> A genetically regulated, programmed form of cell death with defined cellular changes</label>
+      <label class="option"><input type="radio" name="q1" value="b"> Accidental cell rupture caused only by trauma</label>
+      <label class="option"><input type="radio" name="q1" value="c"> A normal type of cell swelling that always causes inflammation</label>
+      <label class="option"><input type="radio" name="q1" value="d"> A form of cell division that makes two daughter cells</label>
+    </div>
+
+    <div class="question-controls">
+      <button type="button" onclick="toggleClue(this)">Provide Clue</button>
+      <button type="button" class="secondary" onclick="showAnswers(this)">Show Answers</button>
+    </div>
+
+    <div class="feedback"></div>
+    <div class="clue-box">
+      Think controlled, gene-regulated, and important for development and tissue homeostasis.
+    </div>
+    <div class="answer-box">
+      <strong>Correct answer:</strong>
+      A genetically regulated, programmed form of cell death with defined cellular changes.
+    </div>
+  </div>
+
+  <!-- 2 -->
+  <div class="section" data-points="4">
+    <div class="topic-tag">Apoptosis vs Necrosis</div>
+    <h2>Match the process with the feature</h2>
+    <div class="prompt">Use the dropdown menus to match each feature correctly.</div>
+
+    <table class="quiz-table">
+      <tr>
+        <th>Feature</th>
+        <th>Best Match</th>
+      </tr>
+      <tr>
+        <td>Apoptosis</td>
+        <td>
+          <select data-answer="shrinkage">
+            <option value="">Select an option</option>
+            <option value="shrinkage">cell shrinkage and controlled breakdown</option>
+            <option value="swelling">cell swelling and bursting</option>
+            <option value="leakage">content leakage and inflammation</option>
+            <option value="passive">passive mechanical damage only</option>
+          </select>
+        </td>
+      </tr>
+      <tr>
+        <td>Necrosis</td>
+        <td>
+          <select data-answer="swelling">
+            <option value="">Select an option</option>
+            <option value="shrinkage">cell shrinkage and controlled breakdown</option>
+            <option value="swelling">cell swelling and bursting</option>
+            <option value="bodies">apoptotic body formation</option>
+            <option value="caspase9">activated by apoptosome only</option>
+          </select>
+        </td>
+      </tr>
+      <tr>
+        <td>Apoptosis outcome</td>
+        <td>
+          <select data-answer="contained">
+            <option value="">Select an option</option>
+            <option value="contained">cell contents remain contained</option>
+            <option value="released">cell contents leak out</option>
+            <option value="random">random cell tearing only</option>
+            <option value="none">no structural changes occur</option>
+          </select>
+        </td>
+      </tr>
+      <tr>
+        <td>Necrosis outcome</td>
+        <td>
+          <select data-answer="released">
+            <option value="">Select an option</option>
+            <option value="contained">cell contents remain contained</option>
+            <option value="released">cell contents leak out</option>
+            <option value="phagocytosis">clean apoptotic body phagocytosis</option>
+            <option value="homeostasis">tissue sculpturing</option>
+          </select>
+        </td>
+      </tr>
+    </table>
+
+    <div class="question-controls">
+      <button type="button" onclick="toggleClue(this)">Provide Clue</button>
+      <button type="button" class="secondary" onclick="showAnswers(this)">Show Answers</button>
+    </div>
+
+    <div class="feedback"></div>
+    <div class="clue-box">
+      One is controlled and tidy. The other is uncontrolled and messy.
+    </div>
+    <div class="answer-box">
+      <strong>Correct answers:</strong>
+      <ul>
+        <li>Apoptosis → cell shrinkage and controlled breakdown</li>
+        <li>Necrosis → cell swelling and bursting</li>
+        <li>Apoptosis outcome → cell contents remain contained</li>
+        <li>Necrosis outcome → cell contents leak out</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 3 -->
+  <div class="section" data-points="4">
+    <div class="topic-tag">Markers</div>
+    <h2>Markers of apoptosis</h2>
+    <div class="prompt">Choose the best option for each statement.</div>
+
+    <div class="statement">
+      Breakdown of the nuclear lamina contributes to
+      <select class="inline-answer" data-answer="chromatin">
+        <option value="">Select</option>
+        <option value="chromatin">chromatin condensation</option>
+        <option value="mitosis">mitotic spindle formation</option>
+        <option value="ecm">ECM assembly</option>
+      </select>
+    </div>
+
+    <div class="statement">
+      Phosphatidylserine flipping acts as an
+      <select class="inline-answer" data-answer="eatme">
+        <option value="">Select</option>
+        <option value="eatme">eat-me signal</option>
+        <option value="energy">energy storage signal</option>
+        <option value="adhesion">integrin activation signal</option>
+      </select>
+    </div>
+
+    <div class="statement">
+      DNA fragmentation is a
+      <select class="inline-answer" data-answer="biochemical">
+        <option value="">Select</option>
+        <option value="biochemical">biochemical marker</option>
+        <option value="junctional">junctional marker</option>
+        <option value="migration">migration marker</option>
+      </select>
+    </div>
+
+    <div class="statement">
+      Membrane blebbing and apoptotic body formation are
+      <select class="inline-answer" data-answer="morphological">
+        <option value="">Select</option>
+        <option value="morphological">morphological changes</option>
+        <option value="dna_replication">DNA replication steps</option>
+        <option value="cell_cycle">cell cycle checkpoints</option>
+      </select>
+    </div>
+
+    <div class="question-controls">
+      <button type="button" onclick="toggleClue(this)">Provide Clue</button>
+      <button type="button" class="secondary" onclick="showAnswers(this)">Show Answers</button>
+    </div>
+
+    <div class="feedback"></div>
+    <div class="clue-box">
+      Key ideas: chromatin condensation, phosphatidylserine exposure, DNA fragmentation, and apoptotic bodies.
+    </div>
+    <div class="answer-box">
+      <strong>Correct answers:</strong>
+      <ul>
+        <li>Breakdown of the nuclear lamina contributes to → chromatin condensation</li>
+        <li>Phosphatidylserine flipping acts as an → eat-me signal</li>
+        <li>DNA fragmentation is a → biochemical marker</li>
+        <li>Membrane blebbing and apoptotic body formation are → morphological changes</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 4 -->
+  <div class="section" data-points="1">
+    <div class="topic-tag">Signals</div>
+    <h2>Trophic and murder signals</h2>
+    <div class="prompt">Which statement is correct?</div>
+
+    <div class="option-list" data-type="single" data-answer="c">
+      <label class="option"><input type="radio" name="q4" value="a"> Trophic signals directly destroy mitochondria</label>
+      <label class="option"><input type="radio" name="q4" value="b"> Murder signals always prevent cell death</label>
+      <label class="option"><input type="radio" name="q4" value="c"> Trophic signals support survival, while murder signals can promote apoptosis</label>
+      <label class="option"><input type="radio" name="q4" value="d"> Both terms describe necrosis only</label>
+    </div>
+
+    <div class="question-controls">
+      <button type="button" onclick="toggleClue(this)">Provide Clue</button>
+      <button type="button" class="secondary" onclick="showAnswers(this)">Show Answers</button>
+    </div>
+
+    <div class="feedback"></div>
+    <div class="clue-box">
+      One type helps cells stay alive. The other can push them toward death.
+    </div>
+    <div class="answer-box">
+      <strong>Correct answer:</strong>
+      Trophic signals support survival, while murder signals can promote apoptosis.
+    </div>
+  </div>
+
+  <!-- 5 -->
+  <div class="section" data-points="5">
+    <div class="topic-tag">Intrinsic Pathway</div>
+    <h2>Match each component to its role</h2>
+    <div class="prompt">Use the dropdowns to build the pathway correctly.</div>
+
+    <table class="quiz-table">
+      <tr>
+        <th>Component</th>
+        <th>Best Role</th>
+      </tr>
+      <tr>
+        <td>Bcl-2 / Bcl-xL</td>
+        <td>
+          <select data-answer="anti">
+            <option value="">Select an option</option>
+            <option value="anti">anti-apoptotic proteins that restrain Bax/Bak</option>
+            <option value="dnase">DNA-cutting enzymes</option>
+            <option value="receptor">death receptors</option>
+            <option value="ligand">extracellular death ligands</option>
+          </select>
+        </td>
+      </tr>
+      <tr>
+        <td>BH3-only proteins</td>
+        <td>
+          <select data-answer="promote">
+            <option value="">Select an option</option>
+            <option value="promote">promote apoptosis by allowing Bax/Bak activation</option>
+            <option value="blockall">block all caspases directly</option>
+            <option value="transport">transport vesicles</option>
+            <option value="seal">seal plasma membrane breaks</option>
+          </select>
+        </td>
+      </tr>
+      <tr>
+        <td>Bax / Bak</td>
+        <td>
+          <select data-answer="pores">
+            <option value="">Select an option</option>
+            <option value="pores">form pores in the outer mitochondrial membrane</option>
+            <option value="channels">form gap junction channels</option>
+            <option value="spindle">form the mitotic spindle</option>
+            <option value="matrix">assemble ECM proteins</option>
+          </select>
+        </td>
+      </tr>
+      <tr>
+        <td>Cytochrome c</td>
+        <td>
+          <select data-answer="apaf1">
+            <option value="">Select an option</option>
+            <option value="apaf1">binds Apaf-1 to support apoptosome formation</option>
+            <option value="flip">flips phosphatidylserine</option>
+            <option value="disc">builds DISC at the plasma membrane</option>
+            <option value="inhibit">inhibits Bax directly</option>
+          </select>
+        </td>
+      </tr>
+      <tr>
+        <td>Apoptosome</td>
+        <td>
+          <select data-answer="casp9">
+            <option value="">Select an option</option>
+            <option value="casp9">activates caspase-9</option>
+            <option value="casp8">activates only caspase-8 at the cell surface</option>
+            <option value="cadherin">forms cell-cell adhesion</option>
+            <option value="mt">stabilizes microtubules</option>
+          </select>
+        </td>
+      </tr>
+    </table>
+
+    <div class="question-controls">
+      <button type="button" onclick="toggleClue(this)">Provide Clue</button>
+      <button type="button" class="secondary" onclick="showAnswers(this)">Show Answers</button>
+    </div>
+
+    <div class="feedback"></div>
+    <div class="clue-box">
+      Follow the order: regulation, mitochondrial pore formation, cytochrome c release, apoptosome assembly, initiator caspase activation.
+    </div>
+    <div class="answer-box">
+      <strong>Correct answers:</strong>
+      <ul>
+        <li>Bcl-2 / Bcl-xL → anti-apoptotic proteins that restrain Bax/Bak</li>
+        <li>BH3-only proteins → promote apoptosis by allowing Bax/Bak activation</li>
+        <li>Bax / Bak → form pores in the outer mitochondrial membrane</li>
+        <li>Cytochrome c → binds Apaf-1 to support apoptosome formation</li>
+        <li>Apoptosome → activates caspase-9</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 6 -->
+  <div class="section" data-points="2">
+    <div class="topic-tag">Caspases</div>
+    <h2>Select all correct statements</h2>
+    <div class="prompt">Pick every statement that is correct.</div>
+
+    <div class="check-row"><label><input type="checkbox" value="a"> Caspases are synthesized as inactive pro-enzymes</label></div>
+    <div class="check-row"><label><input type="checkbox" value="b"> Caspases are activated by cleavage in a hierarchy</label></div>
+    <div class="check-row"><label><input type="checkbox" value="c"> Caspases are structural membrane lipids</label></div>
+    <div class="check-row"><label><input type="checkbox" value="d"> Caspases cleave substrates after aspartic acid residues</label></div>
+
+    <div class="question-controls">
+      <button type="button" onclick="toggleClue(this)">Provide Clue</button>
+      <button type="button" class="secondary" onclick="showAnswers(this)">Show Answers</button>
+    </div>
+
+    <div class="feedback" data-answer-multi="a,b,d"></div>
+    <div class="clue-box">
+      Think inactive precursor, cleavage-based activation, and ordered cascade.
+    </div>
+    <div class="answer-box">
+      <strong>Correct answers:</strong>
+      <ul>
+        <li>Caspases are synthesized as inactive pro-enzymes</li>
+        <li>Caspases are activated by cleavage in a hierarchy</li>
+        <li>Caspases cleave substrates after aspartic acid residues</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 7 -->
+  <div class="section" data-points="1">
+    <div class="topic-tag">Extrinsic Pathway</div>
+    <h2>Extrinsic pathway order</h2>
+    <div class="prompt">Which sequence is correct?</div>
+
+    <div class="option-list" data-type="single" data-answer="d">
+      <label class="option"><input type="radio" name="q7" value="a"> Cytochrome c release → Apaf-1 → caspase-9 → TNFR recruitment</label>
+      <label class="option"><input type="radio" name="q7" value="b"> TNF binds receptor → DNA replication → apoptosis</label>
+      <label class="option"><input type="radio" name="q7" value="c"> Bax forms pores → DISC forms → caspase-8 activation</label>
+      <label class="option"><input type="radio" name="q7" value="d"> TNF binds TNFR → receptor trimerization → TRADD/FADD recruitment → DISC formation → caspase-8 activation</label>
+    </div>
+
+    <div class="question-controls">
+      <button type="button" onclick="toggleClue(this)">Provide Clue</button>
+      <button type="button" class="secondary" onclick="showAnswers(this)">Show Answers</button>
+    </div>
+
+    <div class="feedback"></div>
+    <div class="clue-box">
+      This pathway starts at the cell surface with a death ligand and receptor.
+    </div>
+    <div class="answer-box">
+      <strong>Correct answer:</strong>
+      TNF binds TNFR → receptor trimerization → TRADD/FADD recruitment → DISC formation → caspase-8 activation.
+    </div>
+  </div>
+
+  <!-- 8 -->
+  <div class="section" data-points="3">
+    <div class="topic-tag">Regulation</div>
+    <h2>Match each regulator to its function</h2>
+    <div class="prompt">Use the dropdown menus to match each regulator correctly.</div>
+
+    <table class="quiz-table">
+      <tr>
+        <th>Regulator</th>
+        <th>Best Function</th>
+      </tr>
+      <tr>
+        <td>XIAP / IAPs</td>
+        <td>
+          <select data-answer="inhibit">
+            <option value="">Select an option</option>
+            <option value="inhibit">bind and inhibit caspases</option>
+            <option value="activate">activate Bax directly</option>
+            <option value="release">release cytochrome c</option>
+            <option value="assemble">assemble death receptors</option>
+          </select>
+        </td>
+      </tr>
+      <tr>
+        <td>DIABLO</td>
+        <td>
+          <select data-answer="relieve">
+            <option value="">Select an option</option>
+            <option value="relieve">relieves inhibition by competing against IAP action</option>
+            <option value="blockdisc">blocks DISC formation</option>
+            <option value="stabilize">stabilizes Bcl-2 survival signaling</option>
+            <option value="repair">repairs damaged DNA directly</option>
+          </select>
+        </td>
+      </tr>
+      <tr>
+        <td>FLIPs</td>
+        <td>
+          <select data-answer="casp8block">
+            <option value="">Select an option</option>
+            <option value="casp8block">competitively inhibit caspase-8 activation at DISC</option>
+            <option value="casp9block">competitively inhibit caspase-9 at apoptosome</option>
+            <option value="dnase">fragment DNA</option>
+            <option value="eatme">expose phosphatidylserine</option>
+          </select>
+        </td>
+      </tr>
+    </table>
+
+    <div class="question-controls">
+      <button type="button" onclick="toggleClue(this)">Provide Clue</button>
+      <button type="button" class="secondary" onclick="showAnswers(this)">Show Answers</button>
+    </div>
+
+    <div class="feedback"></div>
+    <div class="clue-box">
+      XIAP blocks caspases, DIABLO reduces that block, and FLIPs interfere with caspase-8 activation in the death-receptor pathway.
+    </div>
+    <div class="answer-box">
+      <strong>Correct answers:</strong>
+      <ul>
+        <li>XIAP / IAPs → bind and inhibit caspases</li>
+        <li>DIABLO → relieves inhibition by competing against IAP action</li>
+        <li>FLIPs → competitively inhibit caspase-8 activation at DISC</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 9 -->
+  <div class="section" data-points="1">
+    <div class="topic-tag">Pathway Connection</div>
+    <h2>Cross-talk</h2>
+    <div class="prompt">Which statement is correct?</div>
+
+    <div class="option-list" data-type="single" data-answer="b">
+      <label class="option"><input type="radio" name="q9" value="a"> The external death pathway and mitochondrial pathway are completely unrelated</label>
+      <label class="option"><input type="radio" name="q9" value="b"> The external death pathway can also activate the mitochondrial pathway</label>
+      <label class="option"><input type="radio" name="q9" value="c"> The mitochondrial pathway begins only at TNF receptors</label>
+      <label class="option"><input type="radio" name="q9" value="d"> Neither pathway uses caspases</label>
+    </div>
+
+    <div class="question-controls">
+      <button type="button" onclick="toggleClue(this)">Provide Clue</button>
+      <button type="button" class="secondary" onclick="showAnswers(this)">Show Answers</button>
+    </div>
+
+    <div class="feedback"></div>
+    <div class="clue-box">
+      The two pathways are connected rather than fully isolated.
+    </div>
+    <div class="answer-box">
+      <strong>Correct answer:</strong>
+      The external death pathway can also activate the mitochondrial pathway.
+    </div>
+  </div>
+</div>
+
+<script>
+  function getAllSections() {
+    return Array.from(document.querySelectorAll('.section'));
+  }
+
+  function sectionPoints(section) {
+    return Number(section.getAttribute('data-points') || 0);
+  }
+
+  function isSelectQuestionCorrect(section) {
+    const selects = section.querySelectorAll('select[data-answer]');
+    if (!selects.length) return null;
+    for (const sel of selects) {
+      if (sel.value !== sel.dataset.answer) return false;
+    }
+    return true;
+  }
+
+  function isSingleChoiceCorrect(section) {
+    const optionList = section.querySelector('.option-list[data-type="single"]');
+    if (!optionList) return null;
+    const correct = optionList.dataset.answer;
+    const checked = optionList.querySelector('input[type="radio"]:checked');
+    if (!checked) return false;
+    return checked.value === correct;
+  }
+
+  function isMultiChoiceCorrect(section) {
+    const fb = section.querySelector('.feedback[data-answer-multi]');
+    if (!fb) return null;
+
+    const correct = fb.dataset.answerMulti.split(',').map(x => x.trim()).sort();
+    const checked = Array.from(section.querySelectorAll('input[type="checkbox"]:checked'))
+      .map(x => x.value)
+      .sort();
+
+    return JSON.stringify(correct) === JSON.stringify(checked);
+  }
+
+  function gradeSection(section) {
+    const feedback = section.querySelector('.feedback');
+    let correct = true;
+    let anyQuestion = false;
+
+    const selectResult = isSelectQuestionCorrect(section);
+    if (selectResult !== null) {
+      anyQuestion = true;
+      correct = correct && selectResult;
+    }
+
+    const singleResult = isSingleChoiceCorrect(section);
+    if (singleResult !== null) {
+      anyQuestion = true;
+      correct = correct && singleResult;
+    }
+
+    const multiResult = isMultiChoiceCorrect(section);
+    if (multiResult !== null) {
+      anyQuestion = true;
+      correct = correct && multiResult;
+    }
+
+    if (!anyQuestion) return 0;
+
+    feedback.className = 'feedback ' + (correct ? 'ok' : 'bad');
+    feedback.textContent = correct ? 'Correct.' : 'Not quite. Use the clue or show answers.';
+    return correct ? sectionPoints(section) : 0;
+  }
+
+  function calculateTotal() {
+    return getAllSections().reduce((sum, s) => sum + sectionPoints(s), 0);
+  }
+
+  function gradeAll() {
+    let score = 0;
+    const total = calculateTotal();
+
+    getAllSections().forEach(section => {
+      score += gradeSection(section);
+    });
+
+    document.getElementById('score').textContent = score;
+    document.getElementById('total').textContent = total;
+  }
+
+  function resetQuiz() {
+    document.querySelectorAll('select').forEach(sel => {
+      sel.selectedIndex = 0;
+    });
+
+    document.querySelectorAll('input[type="radio"], input[type="checkbox"]').forEach(input => {
+      input.checked = false;
+    });
+
+    document.querySelectorAll('.feedback').forEach(fb => {
+      fb.className = 'feedback';
+      fb.textContent = '';
+    });
+
+    document.querySelectorAll('.clue-box').forEach(box => {
+      box.style.display = 'none';
+    });
+
+    document.querySelectorAll('.answer-box').forEach(box => {
+      box.style.display = 'none';
+    });
+
+    document.querySelectorAll('.question-controls button:first-child').forEach(btn => {
+      btn.textContent = 'Provide Clue';
+    });
+
+    document.getElementById('score').textContent = 0;
+    document.getElementById('total').textContent = calculateTotal();
+  }
+
+  function toggleClue(button) {
+    const section = button.closest('.section');
+    const clueBox = section.querySelector('.clue-box');
+    if (!clueBox) return;
+
+    const isHidden = clueBox.style.display === 'none' || clueBox.style.display === '';
+    clueBox.style.display = isHidden ? 'block' : 'none';
+    button.textContent = isHidden ? 'Hide Clue' : 'Provide Clue';
+  }
+
+  function showAnswers(button) {
+    const section = button.closest('.section');
+    const answerBox = section.querySelector('.answer-box');
+    if (!answerBox) return;
+
+    answerBox.style.display = 'block';
+  }
+
+  document.getElementById('total').textContent = calculateTotal();
+</script>
+</body>
+</html>
